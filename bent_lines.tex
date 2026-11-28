@@ -63,7 +63,7 @@ is solved for the potential, and the resulting gravitational acceleration
 bends the same lines in the next step. The field therefore acts back on the
 lines that produce it: gravity is \emph{self-interacting}. The program offers
 four modes. This document concentrates on the self-interaction loop and on
-the two modes that differ most, \GALAXY\ (many emitters, normalized bending, flat rotation curves) and \SUN\ (one body at physical scale, interior chords, physical bending, mass measurement, Keplerian falloff). 
+the two modes that differ most, \GALAXY\ (many emitters, normalized bending, flat rotation curves) and \SUN\ (one body at physical scale, interior chords, no bending, mass measurement, Keplerian falloff). 
 All procedures are given as algorithms rather than source code.
 \end{abstract}
 
@@ -277,7 +277,7 @@ reused one place further out, and positions are re-chained from the origin.}
 \Ensure node store $S^{(k)}$, density $\rho^{(k)}$, field $\vect g^{(k)}$
 \State zero every per-thread density grid $\rho_t$
 \State open input stream $S^{(k-1)}$ (absent at $k=0$) and output stream $S^{(k)}$
-\If{physical bending (\SUN\ without \opt{strength})}
+\If{no bending (\SUN\ without \opt{strength})}
    \State $\kappa \gets 2\,G_\text{eff}\,\ell$ \Comment{turn $=2G\gperp\,\ell$ per step}
 \Else
    \State $\kappa \gets s/g_\text{ref}$ \Comment{$s=$ \opt{strength}: max turn per step in rad}
@@ -421,20 +421,6 @@ directions of the lines, decides the shape of the halo, the rotation curve
 (Section~\ref{sec:mass}).
 \end{corebox}
 
-\subsection{Bending strength: normalized versus physical}
-
-The factor $\kappa$ in Algorithm~\ref{alg:line} has two possible meanings:
-\begin{description}
-  \item[Normalized (\SINGLE, \TWO, \GALAXY, and \SUN\ with \opt{strength}).]
-     $\kappa = s/g_\text{ref}$. Where the field is strongest, a direction
-     turns by about $s$ radians per step (default $s=\ell/100=0.1$). Elsewhere the turn
-     scales with $|\vect g|/g_\text{ref}$. This controls the \emph{shape}
-     of the response but not its absolute size, so it is a visual or qualitative model.
-  \item[Physical (\SUN\ by default).] $\kappa=2G_\text{eff}\ell$. The change in
-     direction per segment is $2G_\text{eff}\,\gperp\,\ell$, which matches the
-     general-relativistic light-bending integrand $\delta\theta = 2\int\gperp\,dl$
-     (twice the Newtonian value). The absolute scale is set by the real Sun.
-\end{description}
 
 % ==================================================================
 \section{Line emission models}
@@ -712,12 +698,6 @@ aimed chord length $2R|\vect s_1\cdot\vect d_0|$.
 \end{algorithmic}
 \end{algorithm}
 
-The source code points out a caveat that should be stated clearly. $M_\text{chord}=1$
-holds for \emph{any} uniform set of straight chords, so it is a normalization and not
-a measurement. Bending changes it only at second order, about $10^{-11}$ for the Sun. The
-quantities that actually test anything are the first-order observables, the deflection and
-Shapiro ratios. They depend on the field that the chords themselves produce, and grid
-discretization biases them by a few cells per $R$.
 
 \begin{algorithm}[htbp]
 \caption{\textsc{BuildFieldLines} --- exterior streamlines for display (\SUN)}
@@ -741,7 +721,7 @@ In \GALAXY\ mode the lines are an \emph{exterior halo}: they flow out of many
 small sources into empty space, and only the \emph{shape} of their
 self-bending matters. 
 In \SUN\ mode the lines are the \emph{interior} of one large body,
-they never leave it, and the \emph{absolute size} of their self-bending is
+they never leave it, and the \emph{absolute size} of their non-bending is
 compared quantitatively with general relativity.
 \end{corebox}
 
@@ -904,7 +884,7 @@ table and an Adler-32 checksum.
 -{}-grid & 250 & one value: cells on the longest axis (cubic cells); \texttt{x,y,z}: explicit \\
 -{}-margin & 6 & box half-size in emitter radii (beyond $D$ or $R_g$) \\
 -{}-seg & 10 & segment length $\ell$ (\SUN: cell size unless given) \\
--{}-strength & $0.1$ & normalized max turn per step (\SUN: switches off physical bending) \\
+-{}-strength & $0.1$ & normalized max turn per step  \\
 -{}-iters & 10 & SOR sweeps per step \\
 -{}-model & quantum & \texttt{newton}, \texttt{classical} or \texttt{quantum} start directions \\
 -{}-highlight & 0.25 & highlighted-line density / probability \\
