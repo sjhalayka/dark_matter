@@ -278,7 +278,7 @@ reused one place further out, and positions are re-chained from the origin.}
 \State zero every per-thread density grid $\rho_t$
 \State open input stream $S^{(k-1)}$ (absent at $k=0$) and output stream $S^{(k)}$
 \If{mode = \SUN\ }
-   \State $\kappa = 0$ \Comment{No bending}
+   \State $\kappa \gets 0$ \Comment{No bending}
 \Else
    \State $\kappa \gets s/g_\text{ref}$ \Comment{$s=$ \opt{strength}: max turn per step in rad}
 \EndIf
@@ -475,7 +475,7 @@ Emitters & 1 at origin & 2 at $\pm20.5R$ on $x$ & \opt{emitters} (1000) & 1 at o
 Box half-size & margin$\cdot R$ & $x$: $D+$margin$\cdot R$ & $R_g+$margin$\cdot R$ & margin$\cdot R$ \\
 Lines leave & outward & outward & outward & \emph{inward} \\
 Line ends & box & box & box (or emitter) & body surface \\
-Bending & normalized & normalized & normalized & physical \\
+Bending & normalized & normalized & normalized & none \\
 \bottomrule
 \end{tabular}
 \caption{Summary of the four modes, chosen with \opt{single}, \opt{two}, \opt{galaxy} or \opt{sun}.}
@@ -583,8 +583,7 @@ not an emitter, and it samples 8 directions \emph{in the disk plane}
 \begin{sunbox}[: one real body, interior chords, physical units]
 \SUN\ mode models the actual Sun. Lines are \emph{interior chords} of the body,
 starting on the surface, running inward and ending on the far surface. Their
-line length makes up the Sun's mass. Their Poisson field bends them
-with the physical general-relativistic factor. Diagnostics then test whether
+line length makes up the Sun's mass. Diagnostics then test whether
 the field-line mass reproduces one solar mass. Lines never leave the body, so
 the exterior field comes entirely from the solver (Gauss's law), resulting in the
 recovery of Keplerian dynamics.
