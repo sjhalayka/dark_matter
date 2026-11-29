@@ -277,8 +277,8 @@ reused one place further out, and positions are re-chained from the origin.}
 \Ensure node store $S^{(k)}$, density $\rho^{(k)}$, field $\vect g^{(k)}$
 \State zero every per-thread density grid $\rho_t$
 \State open input stream $S^{(k-1)}$ (absent at $k=0$) and output stream $S^{(k)}$
-\If{no bending (\SUN\ without \opt{strength})}
-   \State $\kappa \gets 2\,G_\text{eff}\,\ell$ \Comment{turn $=2G\gperp\,\ell$ per step}
+\If{mode = \SUN\ }
+   \State $\kappa = 0$ \Comment{No bending}
 \Else
    \State $\kappa \gets s/g_\text{ref}$ \Comment{$s=$ \opt{strength}: max turn per step in rad}
 \EndIf
