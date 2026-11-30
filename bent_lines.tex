@@ -625,12 +625,7 @@ line length:
 
 \paragraph{Segment length and bending.}
 The default segment length (10 Planck lengths) means nothing at this scale, so
-$\ell$ defaults to the smallest cell size $c_\text{min}$. With the default
-$250^3$ grid and margin 6 this is $\ell=0.048R$. Unless \opt{strength} is given, bending is
-physical, with $\kappa=2G_\text{eff}\ell$. At the surface the field is $GM/R^2$, so the
-turn per step there is about $2M_\text{geo}\ell/R^2\approx2\times10^{-7}$\,rad. This is
-of the same order as the real deflection of light grazing the Sun
-($4GM/c^2R\approx8.5\times10^{-6}$\,rad, or $1.75''$) divided over the steps of a chord.
+$\ell$ defaults to the smallest cell size $c_\text{min}$.
 
 \paragraph{Termination.}
 A chord ends at the far surface. The exact exit point comes from the larger root of
@@ -931,7 +926,7 @@ M = \frac{3\,\Sigma}{4\, n(n-1)}.
 \end{equation}
 
 
-\section{Conclusion}
+\section{Conclusions}
 Using a self-interacting gravitational field, the \GALAXY\ mode produces a flat rotation curve.
 
 The \SUN\ mode produces Keplerian falloff.
@@ -945,6 +940,10 @@ At the solar scale, there is lots of pressure between the constituents that make
 Thus, the Sun-planet interaction is Keplerian. 
 It seems then that a black hole is expected to also produce Keplerian orbits. 
 Thus, there is an internal pressure within the black hole, to stop gravitational collapse into a degenerate singularity.
+
+Setting the strength to zero disables self-interaction.
+It should be noted that self-interaction is not absolutely needed in order to produce a flat rotation curve in \GALAXY\ mode.
+
 
 
 
