@@ -1,4 +1,4 @@
-\documentclass[12pt]{article}
+\documentclass[10pt]{article}
 
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
@@ -531,7 +531,8 @@ arrow lengths follow $\cos\alpha$, the Lambertian lobe (dashed circle). The
 \texttt{quantum} model and \SUN\ mode use the same random chord to a second
 uniform surface point $\vect s_2$; the quantum line leaves along the chord's
 outward continuation, while the \SUN\ line follows the chord through the body
-and ends at $\vect s_2$.}
+and ends at $\vect s_2$.
+Note that classical and quantum are equivalent for large $n$.}
 \label{fig:emission}
 \end{figure}
 
@@ -850,9 +851,10 @@ aimed chord length $2R|\vect s_1\cdot\vect d_0|$.
     }
     \fill[galaxyc!70!black] \emitterdots;
     % highlighted lines: one per highlighted emitter, so no line appears to branch
-    \foreach \ex/\ey/\ph in {1.55/1.05/20, -1.7/-0.6/230, 0.4/-1.9/290,
-                             -0.9/1.65/115, 1.85/-0.75/320, 0.55/0.45/70,
-                             -0.6/-0.85/245, -2.0/0.65/150}{
+    % directions are random (as in the program), not radial from the centre
+    \foreach \ex/\ey/\ph in {1.55/1.05/237, -1.7/-0.6/313, 0.4/-1.9/191,
+                             -0.9/1.65/136, 1.85/-0.75/70, 0.55/0.45/95,
+                             -0.6/-0.85/346, -2.0/0.65/3}{
       \galline{galaxyc!75!black,semithick,midarrow}{\ex}{\ey}{\ph}{2.3}
       \fill[galaxyc!80!black] (\ex,\ey) circle (0.055);
     }
@@ -863,7 +865,7 @@ aimed chord length $2R|\vect s_1\cdot\vect d_0|$.
   \node[above] at (0,\Hb+0.05) {\GALAXY: lines form an \emph{exterior} halo};
   \node[below,text width=7.3cm,align=left,font=\footnotesize] at (0,-3.35) {%
     $\bullet$ 1000 point-like emitters: bulge $+$ 2 arms\\
-    $\bullet$ lines leave \emph{outward} and run to the box wall\\
+    $\bullet$ lines leave in \emph{random} directions\\
     $\bullet$ all lines bent by one \emph{shared} field, $\kappa=s/g_\text{ref}$\\
     $\bullet$ line density lies \emph{outside} the sources\\
     $\Rightarrow$ flat rotation curve, $v\propto r^{0}$};
@@ -1267,4 +1269,4 @@ Galaxy (many emitter) setup (\GALAXY\ mode).
 \end{figure}
 
 
-\end{document}
+\end{document}\textbf{}
