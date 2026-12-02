@@ -8,8 +8,11 @@
 \usepackage{booktabs,tabularx,longtable}
 \usepackage{array}
 \usepackage[dvipsnames]{xcolor}
+\usepackage{graphicx}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,fit}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,fit,decorations.markings}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
 \usepackage{algorithm}
 \usepackage[noend]{algpseudocode}
 \usepackage[most]{tcolorbox}
@@ -45,6 +48,20 @@
 \algnewcommand{\IfGal}[1]{\State \textcolor{galaxyc}{\textsf{[GALAXY]}}~#1}
 \algblockdefx[ParFor]{ParFor}{EndParFor}[1]{\textbf{parallel for} #1 \textbf{do}}{}
 \algnewcommand\LComment[1]{\State \(\triangleright\) \textit{#1}}
+
+% ------------------------------------------------------------------ figure helpers
+\tikzset{midarrow/.style={postaction={decorate},decoration={markings,
+  mark=at position 0.55 with {\arrow{Stealth[length=1.8mm]}}}}}
+% \galline{style}{x}{y}{angle}{length}: a line leaving (x,y) at the given angle,
+% bent towards the galaxy centre (origin) as the shared field would bend it.
+\newcommand{\galline}[5]{%
+  \pgfmathsetmacro{\gTx}{#2+#5*cos(#4)}%
+  \pgfmathsetmacro{\gTy}{#3+#5*sin(#4)}%
+  \pgfmathsetmacro{\gTn}{max(veclen(\gTx,\gTy),0.05)}%
+  \pgfmathsetmacro{\gPl}{min(0.3*#5,0.5*\gTn)/\gTn}%
+  \draw[#1] (#2,#3) .. controls ({#2+0.55*#5*cos(#4)},{#3+0.55*#5*sin(#4)})
+     .. ({\gTx-\gPl*\gTx},{\gTy-\gPl*\gTy});%
+}
 
 \setlist{itemsep=2pt,topsep=4pt}
 \setlength{\parskip}{3pt}
@@ -458,7 +475,65 @@ between two independent uniform surface points. In the quantum model the line
 leaves the body along the chord's outward continuation. In \SUN\ mode it follows
 the chord \emph{into} the body, towards $\vect s_2$. Uniform random chords of this kind fill a ball with
 uniform density, so in \SUN\ mode the deposited line length models a uniform
-interior mass distribution.
+interior mass distribution. Figure~\ref{fig:emission} compares the four
+start rules.
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,
+  body/.style={fill=#1!8,draw=#1!70!black,thick}, body/.default=gray,
+  dir/.style={-{Stealth[length=2mm]},very thick,galaxyc!80!black},
+  pt/.style={circle,fill=black,inner sep=1.3pt}]
+% ---- newton
+\begin{scope}
+  \draw[body] (0,0) circle (1);
+  \node[pt,label={[font=\footnotesize]left:$\vect s_1$}] (s1) at (0,1) {};
+  \draw[dir] (s1) -- (0,2.2);
+  \node at (0,-1.45) {\texttt{newton}};
+  \node[font=\footnotesize] at (0,-1.9) {$\vect d=\vect s_1$ (radial)};
+\end{scope}
+% ---- classical
+\begin{scope}[xshift=3.9cm]
+  \draw[body] (0,0) circle (1);
+  \draw[gray,densely dashed] (0,1.6) circle (0.6);
+  \foreach \al in {-66,-45,-24,0,24,45,66}
+     \draw[-{Stealth[length=1.6mm]},semithick,galaxyc!80!black] (0,1) -- ++({90-\al}:{1.2*cos(\al)});
+  \node[pt,label={[font=\footnotesize]below:$\vect s_1$}] at (0,1) {};
+  \node at (0,-1.45) {\texttt{classical}};
+  \node[font=\footnotesize,align=center] at (0,-1.9) {cosine-weighted about $\vect s_1$};
+\end{scope}
+% ---- quantum
+\begin{scope}[xshift=7.8cm]
+  \draw[body] (0,0) circle (1);
+  \coordinate (s1) at (0,1); \coordinate (s2) at (230:1);
+  \draw[gray,densely dashed,thick] (s2) -- (s1);
+  \draw[dir] (s1) -- ($(s1)!-1.25cm!(s2)$);
+  \node[pt,label={[font=\footnotesize]left:$\vect s_1$}] at (s1) {};
+  \node[pt,fill=gray,label={[font=\footnotesize,gray]left:$\vect s_2$}] at (s2) {};
+  \node at (0,-1.45) {\texttt{quantum} (default)};
+  \node[font=\footnotesize] at (0,-1.9) {$\vect d\propto\vect s_1-\vect s_2$ (outward)};
+\end{scope}
+% ---- SUN
+\begin{scope}[xshift=11.7cm]
+  \draw[body=sunc] (0,0) circle (1);
+  \coordinate (s1) at (0,1); \coordinate (s2) at (230:1);
+  \draw[sunc!75!black,very thick,midarrow] (s1) -- (s2);
+  \foreach \t in {0.2,0.4,0.6,0.8} \fill[sunc!75!black] ($(s1)!\t!(s2)$) circle (0.04);
+  \node[pt,label={[font=\footnotesize]left:$\vect s_1$}] at (s1) {};
+  \node[pt,label={[font=\footnotesize]left:$\vect s_2$}] at (s2) {};
+  \node at (0,-1.45) {\SUN};
+  \node[font=\footnotesize] at (0,-1.9) {$\vect d\propto\vect s_2-\vect s_1$ (inward)};
+\end{scope}
+\end{tikzpicture}
+\caption{Start directions from Algorithm~\ref{alg:start}. Every line starts at
+a uniform surface point $\vect s_1$. In the \texttt{classical} model the
+arrow lengths follow $\cos\alpha$, the Lambertian lobe (dashed circle). The
+\texttt{quantum} model and \SUN\ mode use the same random chord to a second
+uniform surface point $\vect s_2$; the quantum line leaves along the chord's
+outward continuation, while the \SUN\ line follows the chord through the body
+and ends at $\vect s_2$.}
+\label{fig:emission}
+\end{figure}
 
 % ==================================================================
 \section{Simulation modes}
@@ -484,7 +559,7 @@ Bending & normalized & normalized & normalized & none \\
 \SINGLE\ and \TWO\ are reference set-ups: one isolated self-gravitating halo,
 or two halos whose line clouds overlap and interact. In \TWO\ mode the
 constant \texttt{separation} $=20.5$ is the \emph{half}-separation in units
-of $R$, so the emitters are $41R$ apart. The rest of this section covers the two
+of $R$, so the emitters are $41R$ apart (Figure~\ref{fig:two-shot}). The rest of this section covers the two
 modes the user is most interested in.
 
 % ------------------------------------------------------------------
@@ -499,6 +574,7 @@ emitter are therefore bent by the combined halo of all emitters and by their own
 the mode asks is whether the field-line halo of a disk of sources gives a
 \emph{flat rotation curve}, as observed in real galaxies, rather than the
 Keplerian fall-off $v\propto r^{-0.5}$. The answer is yes, it produces a flat rotation curve where $v\propto r^{0}$.
+The left panel of Figure~\ref{fig:galaxy-vs-sun} sketches the geometry.
 \end{galaxybox}
 
 \paragraph{Geometry.}
@@ -567,7 +643,7 @@ Bending is always normalized: the strongest field in the box (usually near
 the bulge) turns lines by \opt{strength} radians per step. The colour of a line can show
 either its bend angle or its emitter index (key \texttt{c}). The emitter index runs
 from orange to blue. When many emitters are shown, the wireframe spheres are drawn
-with less detail.
+with less detail. Figure~\ref{fig:galaxy-shot} shows a rendering.
 
 \paragraph{Diagnostic.}
 The rotation curve (key \texttt{r}) is measured around the \emph{box centre}. It
@@ -587,6 +663,7 @@ line length makes up the Sun's mass. Diagnostics then test whether
 the field-line mass reproduces one solar mass. Lines never leave the body, so
 the exterior field comes entirely from the solver (Gauss's law), resulting in the
 recovery of Keplerian dynamics.
+The right panel of Figure~\ref{fig:galaxy-vs-sun} sketches the geometry.
 \end{sunbox}
 
 \paragraph{Scaling to the real Sun.}
@@ -615,7 +692,39 @@ $\theta$ distributed as $\tfrac12\sin\theta$,
 \[
   \langle l\rangle=\int_0^\pi 2\sin\tfrac\theta2\cdot\tfrac12\sin\theta\,d\theta=\tfrac43 .
 \]
+Equivalently, the chord length $l$ (in units of $R$) has density $p(l)=l/2$
+on $[0,2]$, whose mean is $\int_0^2 l^2/2\,dl=\tfrac43$
+(Figure~\ref{fig:chords}).
 A complete set of $n$ straight chords therefore deposits a line length of $\tfrac43nR$.
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=10cm,height=5.6cm,
+  xmin=0,xmax=2,ymin=0,ymax=1.5,
+  xlabel={chord length $l/R$},ylabel={probability density},
+  legend pos=north west,legend cell align=left,legend style={font=\small,draw=none,fill=white,fill opacity=0.85},
+  ytick={0,0.5,1},
+  tick label style={font=\small},label style={font=\small}]
+\addplot[ybar,area legend,bar width=0.1,fill=sunc!25,draw=sunc!70!black]
+  coordinates {(0.05,0.023) (0.15,0.065) (0.25,0.137) (0.35,0.183) (0.45,0.218)
+   (0.55,0.265) (0.65,0.317) (0.75,0.379) (0.85,0.429) (0.95,0.480) (1.05,0.525)
+   (1.15,0.573) (1.25,0.596) (1.35,0.702) (1.45,0.741) (1.55,0.774) (1.65,0.843)
+   (1.75,0.863) (1.85,0.933) (1.95,0.954)};
+\addlegendentry{$10^4$ random chords (Monte Carlo)}
+\addplot[domain=0:2,samples=2,very thick,black] {x/2};
+\addlegendentry{$p(l)=l/2$}
+\draw[densely dashed,thick,galaxyc] (axis cs:1.3333,0) -- (axis cs:1.3333,1.1);
+\node[galaxyc,anchor=east,font=\small,fill=white,inner sep=1.5pt] at (axis cs:1.30,0.95) {$\langle l\rangle=\tfrac43$};
+\end{axis}
+\end{tikzpicture}
+\caption{Lengths of chords between two independent uniform points on the
+unit sphere, the construction used by \SUN\ mode. The histogram is a Monte
+Carlo draw of $n=10^4$ chords, the default line count (sample mean
+$1.3333\pm0.0047$). The solid line is the exact density $p(l)=l/2$, whose mean
+$\tfrac43$ fixes the mass normalization $G_\text{eff}$.}
+\label{fig:chords}
+\end{figure}
 The program sets this equal to one solar mass in geometric units,
 $M_\text{geo}=R_s/2$, which defines the effective gravitational constant per unit
 line length:
@@ -710,6 +819,110 @@ aimed chord length $2R|\vect s_1\cdot\vect d_0|$.
 \end{algorithm}
 
 
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+% ============================== GALAXY panel ==============================
+\begin{scope}
+  \pgfmathsetmacro{\Rg}{2.5}          % disk radius R_g
+  \pgfmathsetmacro{\Hb}{1.15*\Rg}     % box half-size R_g + 6R = 1.15 R_g
+  \fill[galaxyc!4] (-\Hb,-\Hb) rectangle (\Hb,\Hb);
+  \begin{scope}
+    \clip (-\Hb,-\Hb) rectangle (\Hb,\Hb);
+    \pgfmathsetseed{11}
+    % 1000 emitters (the --emitters default) drawn from the BuildGalaxy
+    % distributions (face-on view, x--z plane). Each emitter gets one faint
+    % line; the emitter dots are collected into one path and drawn on top.
+    \def\emitterdots{}
+    \foreach \e in {1,...,1000}{
+      \pgfmathsetmacro{\U}{rnd}
+      \pgfmathsetmacro{\ga}{sqrt(-2*ln(0.01+0.98*rnd))*cos(360*rnd)}
+      \pgfmathsetmacro{\gb}{sqrt(-2*ln(0.01+0.98*rnd))*cos(360*rnd)}
+      \pgfmathsetmacro{\rd}{max(-\Rg/3*ln(1-rnd*0.9502),\Rg/20)}
+      \pgfmathsetmacro{\arm}{floor(2*rnd)}
+      \pgfmathsetmacro{\th}{180*\arm+deg(ln(\rd/(\Rg/20))/tan(deg(0.3)))+deg(0.25*\ga)}
+      \pgfmathsetmacro{\ex}{\U<0.15 ? 0.3*\ga : \rd*cos(\th)}
+      \pgfmathsetmacro{\ey}{\U<0.15 ? 0.3*\gb : \rd*sin(\th)}
+      \pgfmathsetmacro{\ph}{360*rnd}
+      \pgfmathsetmacro{\L}{1.0+1.1*rnd}
+      \galline{galaxyc!30,line width=0.12pt}{\ex}{\ey}{\ph}{\L}
+      \xdef\emitterdots{\emitterdots (\ex,\ey) circle (0.017)}
+    }
+    \fill[galaxyc!70!black] \emitterdots;
+    % highlighted lines: one per highlighted emitter, so no line appears to branch
+    \foreach \ex/\ey/\ph in {1.55/1.05/20, -1.7/-0.6/230, 0.4/-1.9/290,
+                             -0.9/1.65/115, 1.85/-0.75/320, 0.55/0.45/70,
+                             -0.6/-0.85/245, -2.0/0.65/150}{
+      \galline{galaxyc!75!black,semithick,midarrow}{\ex}{\ey}{\ph}{2.3}
+      \fill[galaxyc!80!black] (\ex,\ey) circle (0.055);
+    }
+  \end{scope}
+  \draw[galaxyc!70,densely dashed] (0,0) circle (\Rg);
+  \draw[gray!70] (-\Hb,-\Hb) rectangle (\Hb,\Hb);
+  \node[anchor=south west,galaxyc!80!black,fill=white,inner sep=1pt] at (40:\Rg) {$R_g$};
+  \node[above] at (0,\Hb+0.05) {\GALAXY: lines form an \emph{exterior} halo};
+  \node[below,text width=7.3cm,align=left,font=\footnotesize] at (0,-3.35) {%
+    $\bullet$ 1000 point-like emitters: bulge $+$ 2 arms\\
+    $\bullet$ lines leave \emph{outward} and run to the box wall\\
+    $\bullet$ all lines bent by one \emph{shared} field, $\kappa=s/g_\text{ref}$\\
+    $\bullet$ line density lies \emph{outside} the sources\\
+    $\Rightarrow$ flat rotation curve, $v\propto r^{0}$};
+\end{scope}
+% ============================== SUN panel ==============================
+\begin{scope}[xshift=8.2cm]
+  \pgfmathsetmacro{\Rs}{2.3}
+  % exterior field: no lines here, only g from the Poisson solve
+  \foreach \a in {0,15,...,345}
+     \draw[gray!65,-{Stealth[length=1.5mm]}] (\a:2.9) -- (\a:2.42);
+  \fill[sunc!9] (0,0) circle (\Rs);
+  \begin{scope}
+    \clip (0,0) circle (\Rs);
+    \pgfmathsetseed{5}
+    \foreach \c in {1,...,80}{
+      \pgfmathsetmacro{\aa}{360*rnd}
+      \pgfmathsetmacro{\bb}{360*rnd}
+      \draw[sunc!55,line width=0.25pt] (\aa:\Rs) -- (\bb:\Rs);
+    }
+  \end{scope}
+  \draw[sunc!80!black,thick] (0,0) circle (\Rs);
+  % highlighted chords: straight, surface to surface, nodes every ell
+  \foreach \aa/\bb in {200/95, 300/170}{
+    \draw[sunc!75!black,semithick,midarrow] (\aa:\Rs) -- (\bb:\Rs);
+  }
+  \coordinate (s1) at (125:\Rs); \coordinate (s2) at (-15:\Rs);
+  \draw[sunc!75!black,very thick,midarrow] (s1) -- (s2);
+  \foreach \t in {0,0.1,...,1.01} \fill[sunc!75!black] ($(s1)!\t!(s2)$) circle (0.045);
+  \node[above left,inner sep=1pt] at (s1) {$\vect s_1$};
+  \node[right,inner sep=2pt] at (s2) {$\vect s_2$};
+  \node[above,font=\footnotesize,fill=white,inner sep=1pt,rotate=-35] at ($(s1)!0.3!(s2)+(0.07,0.1)$) {step $\ell$};
+  \node[gray!80!black,font=\footnotesize,align=center] at (0,-3.12) {grey arrows: exterior $\vect g$ from the Poisson solve};
+  \node[above] at (0,2.92) {\SUN: lines are \emph{interior} chords};
+  \node[below,text width=7.3cm,align=left,font=\footnotesize] at (0,-3.35) {%
+    $\bullet$ one large body, $R\approx2.36\times10^{5}R_s$\\
+    $\bullet$ lines run \emph{inward} from $\vect s_1$ to the far surface\\
+    $\bullet$ no bending ($\kappa=0$): chords stay straight\\
+    $\bullet$ nothing leaves the body; exterior $\vect g$ by Gauss's law\\
+    $\Rightarrow$ Keplerian rotation curve, $v\propto r^{-1/2}$};
+\end{scope}
+\end{tikzpicture}
+\caption{The two modes side by side (schematic, not to scale).
+\textbf{Left:} in \GALAXY\ mode the emitters are tiny compared with the disk
+(radius $R_g$, dashed) and their lines fill the space around and beyond the
+disk until they reach the box wall (grey square). The 1000 emitters (the
+\opt{emitters} default, one faint line drawn for each) have positions that follow the
+bulge/exponential-disk/spiral-arm distributions of
+Algorithm~\ref{alg:galaxy}; each line curves towards the centre because every
+line is bent by the field of all lines. Highlighted lines carry an arrow in
+their direction of growth.
+\textbf{Right:} in \SUN\ mode every line is a straight chord from a uniform
+surface point $\vect s_1$ to a second uniform surface point $\vect s_2$
+(Algorithm~\ref{alg:start}), grown one segment $\ell$ per step (dots). The
+grey arrows show the exterior field, which comes only from the Poisson solve
+of the interior density; it is what the exterior streamlines of
+Algorithm~\ref{alg:stream} trace.}
+\label{fig:galaxy-vs-sun}
+\end{figure}
+
 \begin{corebox}{The essential difference in two sentences:}
 In \GALAXY\ mode the lines are an \emph{exterior halo}: they flow out of many
 small sources into empty space, and only the \emph{shape} of their
@@ -717,6 +930,7 @@ self-bending matters.
 In \SUN\ mode the lines are the \emph{interior} of one large body,
 they never leave it, and the \emph{absolute size} of their non-bending is
 compared quantitatively with general relativity.
+Figure~\ref{fig:galaxy-vs-sun} shows the contrast.
 \end{corebox}
 
 % ==================================================================
@@ -824,6 +1038,53 @@ Four compute programs are compiled, all with work-group size $8\times8\times4$:
 
 The potential buffer stays on the GPU between steps, so the warm start
 works there as it does in the CPU solver. The \opt{cpu} option forces the CPU path.
+Figure~\ref{fig:threads} shows the hand-off as a timeline.
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,
+  ev/.style={draw=#1!70!black,fill=#1!8,rounded corners=2pt,align=center,
+             minimum width=5.4cm,minimum height=0.62cm,inner sep=2pt},
+  ev/.default=corec,
+  msg/.style={-{Stealth[length=2.2mm]},thick}]
+\def\xs{0} \def\xg{9.3}
+% lanes
+\node[font=\bfseries\small] at (\xs,0.55) {Simulation thread};
+\node[font=\bfseries\small] at (\xg,0.55) {GL thread (owns the OpenGL context)};
+\draw[gray!60,densely dashed] (\xs,0.2) -- (\xs,-10.3);
+\draw[gray!60,densely dashed] (\xg,0.2) -- (\xg,-10.3);
+% simulation thread
+\node[ev] (a1) at (\xs,-0.5) {\textsc{ProcessLine} for every batch\\(bend, re-chain, deposit into $\rho_t$)};
+\node[ev] (a2) at (\xs,-1.75) {$\rho\gets\sum_t\rho_t$, \ boundary mass $M$};
+\node[ev] (a3) at (\xs,-2.8) {\textsc{GpuRequestBlocking}: \texttt{req}$\gets$true};
+\draw[line width=3pt,gray!35] (\xs,-3.2) -- (\xs,-7.7);
+\node[gray!70!black,right,font=\footnotesize] at (\xs+0.15,-5.45) {waits on condition variable};
+\node[ev] (a4) at (\xs,-8.3) {\textcolor{sunc}{\textsf{[SUN]}} exterior streamlines;\\publish display buffers (mutex)};
+\node[ev] (a5) at (\xs,-9.75) {next \textsc{Step}, or serve \texttt{r}/\texttt{m} request};
+% GL thread
+\node[ev=galaxyc] (b0) at (\xg,-0.5) {redraw at $\approx60$\,Hz (previous buffers)};
+\node[ev=galaxyc] (b1) at (\xg,-2.8) {\textsc{Idle} poll ($\approx1$\,ms) sees \texttt{req}};
+\node[ev=galaxyc] (b2) at (\xg,-3.75) {upload $\rho$};
+\node[ev=galaxyc] (b3) at (\xg,-4.65) {Boundary; SOR $\times\,2\cdot$\opt{iters}};
+\node[ev=galaxyc] (b4) at (\xg,-5.55) {Gradient $+\max|\vect g|$; Density $\to$ 3D texture};
+\node[ev=galaxyc] (b5) at (\xg,-6.45) {read back $g_x,g_y,g_z,g_\text{ref}$ \ (\SUN: also $\phi$)};
+\node[ev=galaxyc] (b6) at (\xg,-7.35) {\texttt{req}$\gets$false; notify all};
+\node[ev=galaxyc] (b7) at (\xg,-9.0) {redraw with new line and density buffers};
+% messages
+\draw[msg] (a3.east) -- node[above,font=\footnotesize]{request flag} (b1.west);
+\draw[msg] (b6.west) -- node[above,font=\footnotesize]{$\vect g$, $g_\text{ref}$ ready} ($(a4.north east)+(0,0.05)$);
+\draw[msg,densely dotted] (a4.east) -- node[below,font=\footnotesize,pos=0.45]{display buffers} (b7.west);
+\draw[-{Stealth},gray] (a1) -- (a2); \draw[-{Stealth},gray] (a2) -- (a3);
+\draw[-{Stealth},gray] (a4) -- (a5);
+\foreach \u/\v in {b1/b2,b2/b3,b3/b4,b4/b5,b5/b6} \draw[-{Stealth},gray] (\u) -- (\v);
+\end{tikzpicture}
+\caption{One step on the two threads when the GPU solver is active (time runs
+downwards). The simulation thread does all line work on the CPU and blocks
+while the GL thread, which owns the OpenGL context, runs the four compute
+programs. Diagnostics (\texttt{r}, \texttt{m}) run on the simulation thread
+between steps, so they never see a half-updated grid.}
+\label{fig:threads}
+\end{figure}
 
 % ==================================================================
 \section{Visualization and interaction}
@@ -905,6 +1166,37 @@ The following data are produced by pressing the `r' key:
 \item For \SINGLE\ mode, the falloff exponent is +0.0084.
 \item For \SUN\ mode, the falloff exponent is -0.5175.
 \end{itemize}
+Figure~\ref{fig:rotation} plots the power laws with these exponents.
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=10.5cm,height=6.4cm,
+  xmode=log,ymode=log,xmin=1,xmax=10,ymin=0.27,ymax=1.35,
+  log ticks with fixed point,
+  ytick={0.3,0.4,0.5,0.6,0.8,1},xtick={1,2,3,5,10},
+  xlabel={$r/r_\text{min}$},ylabel={$v(r)/v(r_\text{min})$},
+  legend pos=south west,legend cell align=left,
+  legend style={font=\small,draw=none,fill=white,fill opacity=0.85},
+  tick label style={font=\small},label style={font=\small}]
+\addplot[domain=1:10,samples=2,very thick,galaxyc] {x^(-0.0229)};
+\addlegendentry{\GALAXY: $\alpha=-0.0229$}
+\addplot[domain=1:10,samples=2,thick,black!70,densely dashdotted] {x^(0.0084)};
+\addlegendentry{\SINGLE: $\alpha=+0.0084$}
+\addplot[domain=1:10,samples=2,very thick,sunc] {x^(-0.5175)};
+\addlegendentry{\SUN: $\alpha=-0.5175$}
+\addplot[domain=1:10,samples=2,thin,gray,dashed] {x^(-0.5)};
+\addlegendentry{Keplerian reference, $\alpha=-\tfrac12$}
+\end{axis}
+\end{tikzpicture}
+\caption{Rotation curves as the power laws $v\propto r^{\alpha}$ fitted by
+\textsc{RotationCurve} (key \texttt{r}), each normalized to its first sample.
+The horizontal range of one decade is for illustration; the measured samples
+are in \texttt{rotation\_curve\_step}$k$\texttt{.csv}. The two
+field-line halos (\GALAXY, \SINGLE) are flat to within a few hundredths, while
+\SUN\ mode is within $0.02$ of the Keplerian slope.}
+\label{fig:rotation}
+\end{figure}
 
 The following datum is produced by pressing the `m' key:
 \begin{itemize}
@@ -927,7 +1219,9 @@ M = \frac{3\,\Sigma}{4\, n(n-1)}.
 
 
 \section{Conclusions}
-Using a self-interacting gravitational field, the \GALAXY\ mode produces a flat rotation curve.
+Using a bunch of gravitational field lines, the \GALAXY\ mode produces a flat rotation curve.
+It should be noted that self-interaction is not absolutely needed in order to produce this flat rotation curve.
+That is to say, self-interaction strength can be set to zero and strengthSet set to true, and the dark matter is still produced by the field lines.
 
 The \SUN\ mode produces Keplerian falloff.
 
@@ -941,8 +1235,7 @@ Thus, the Sun-planet interaction is Keplerian.
 It seems then that a black hole is expected to also produce Keplerian orbits. 
 Thus, there is an internal pressure within the black hole, to stop gravitational collapse into a degenerate singularity.
 
-Setting the strength to zero disables self-interaction.
-It should be noted that self-interaction is not absolutely needed in order to produce a flat rotation curve in \GALAXY\ mode.
+
 
 
 
@@ -959,16 +1252,18 @@ Artificial intelligence was used in the production of this code and paper.
 \centering
   \includegraphics[width = 5 in]{2-emitter.png}
   \caption{
-Two-emitter setup. 
+Two-emitter setup (\TWO\ mode).
 }
+\label{fig:two-shot}
 \end{figure}
 
 \begin{figure} 
 \centering
   \includegraphics[width = 5 in]{galaxy.png}
   \caption{
-Galaxy (many emitter) setup.
+Galaxy (many emitter) setup (\GALAXY\ mode).
 }
+\label{fig:galaxy-shot}
 \end{figure}
 
 
