@@ -550,15 +550,18 @@ length.
 \paragraph{How much mass the chords carry.}
 The length of a chord between two random points on a sphere of radius $R$
 varies from zero to the diameter, with longer chords more likely than shorter
-ones in direct proportion to their length (Figure~\ref{fig:chords}). The
-average is exactly four thirds of the radius. A full set of $n$ chords
-therefore has total length $\tfrac43 nR$. This total is declared to be one
-solar mass, which fixes how much mass each unit of line length carries:
+ones in direct proportion to their length (Figure~\ref{fig:chords}).
+
+The chord length sum and the mass can be written analytically for large
+binary entropy $n$. The chord length sum is
 \begin{equation}
-  G_\text{eff}=\frac{M_\odot}{\tfrac43\,n\,R},
+  \Sigma = \frac{n(n-1)}{2} \cdot \frac{4R}{3},
 \end{equation}
-where $M_\odot$ is the Sun's mass in geometric units, equal to half its
-Schwarzschild radius.
+where $R$ is the body's Schwarzschild radius, and the mass is
+\begin{equation}
+  M = \frac{3\,\Sigma}{4\, n(n-1)}.
+\end{equation}
+
 
 \begin{figure}[tbp]
 \centering
@@ -791,15 +794,7 @@ is for illustration only.}
 
 For the Sun, the deposited line mass is $0.990245$ solar masses.
 
-The chord length sum and the mass can also be written analytically for large
-binary entropy $n$. The chord length sum is
-\begin{equation}
-  \Sigma = \frac{n(n-1)}{2} \cdot \frac{4R}{3},
-\end{equation}
-where $R$ is the body's Schwarzschild radius, and the mass is
-\begin{equation}
-  M = \frac{3\,\Sigma}{4\, n(n-1)}.
-\end{equation}
+
 
 % ==================================================================
 \section{Conclusions}
