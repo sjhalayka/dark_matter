@@ -1,4 +1,4 @@
-\documentclass[10pt]{article}
+\documentclass[12pt]{article}
 
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
@@ -84,7 +84,9 @@ and the gravitational field is computed \emph{from the lines}.
 Three statements define the model:
 \begin{enumerate}
   \item Every source of gravity (an \emph{emitter}) owns a fixed number $n$ of
-        field lines, which leave its surface and extend into space.
+        field lines, which leave its surface and extend into space. 
+	The count $n$ is also known as the binary
+	entropy.
   \item The mass density at any place is the amount of field-line length
         found there, per unit volume.
   \item The gravitational field of that density bends the lines.
@@ -104,8 +106,7 @@ horizon surface,
   R = \sqrt{\frac{n\ln 2}{\pi}} ,
   \label{eq:radius}
 \end{equation}
-with $R$ in Planck lengths. The count $n$ is also known as the binary
-entropy. An emitter of $n$ lines is thus a sphere whose radius is the
+with $R$ in Planck lengths. An emitter of $n$ lines is thus a sphere whose radius is the
 Schwarzschild radius belonging to those lines; for $n=10^4$ this is
 $R\approx46.97$ Planck lengths. Throughout, units are geometric
 ($G=c=1$).
@@ -425,7 +426,7 @@ the number of lines is large.
      \draw[-{Stealth[length=1.6mm]},semithick,galaxyc!80!black] (0,1) -- ++({90-\al}:{1.2*cos(\al)});
   \node[pt,label={[font=\footnotesize]below:$\vect s_1$}] at (0,1) {};
   \node at (0,-1.45) {Classical};
-  \node[font=\footnotesize,align=center] at (0,-1.9) {cosine-weighted about the radius};
+  \node[font=\footnotesize,align=center] at (0,-1.9) {cosine-weighted};
 \end{scope}
 % ---- quantum
 \begin{scope}[xshift=7.8cm]
@@ -436,7 +437,7 @@ the number of lines is large.
   \node[pt,label={[font=\footnotesize]left:$\vect s_1$}] at (s1) {};
   \node[pt,fill=gray,label={[font=\footnotesize,gray]left:$\vect s_2$}] at (s2) {};
   \node at (0,-1.45) {Quantum (default)};
-  \node[font=\footnotesize] at (0,-1.9) {chord extended outward};
+  \node[font=\footnotesize] at (0,-1.9) {outward};
 \end{scope}
 % ---- SUN
 \begin{scope}[xshift=11.7cm]
@@ -447,7 +448,7 @@ the number of lines is large.
   \node[pt,label={[font=\footnotesize]left:$\vect s_1$}] at (s1) {};
   \node[pt,label={[font=\footnotesize]left:$\vect s_2$}] at (s2) {};
   \node at (0,-1.45) {\SUN};
-  \node[font=\footnotesize] at (0,-1.9) {chord followed inward};
+  \node[font=\footnotesize] at (0,-1.9) {inward};
 \end{scope}
 \end{tikzpicture}
 \caption{Starting directions. Every line starts at a uniformly random surface
@@ -493,7 +494,7 @@ remaining two scenarios are the ones of physical interest, and they are
 opposites of each other.
 
 % ------------------------------------------------------------------
-\subsection{A galaxy: many sources, one shared halo (exterior non-vacuum solution)}
+\subsection{A galaxy: many sources, one shared halo (exterior plenum solution)}
 \label{sec:galaxy}
 % ------------------------------------------------------------------
 
@@ -588,16 +589,7 @@ between line length and solar mass.}
 \label{fig:chords}
 \end{figure}
 
-\paragraph{Bending.}
-For the Sun the bending is not normalized. Each segment is turned by the
-physically correct weak-field amount, twice the perpendicular acceleration
-multiplied by the segment length, the same expression that governs the
-bending of light. At the Sun's surface this is of order $10^{-7}$ radians per
-step, far smaller than the precision with which directions are stored. The
-chords therefore stay straight: the Sun's gravity is too weak to reshape its
-own field lines. In this scenario the self-interaction loop is still running,
-but its effect is negligible, and the interest shifts from the \emph{shape}
-of the lines to the \emph{amount} of mass they represent.
+
 
 \paragraph{The exterior field.}
 Since no line leaves the body, there is no line density outside it. The field
@@ -839,11 +831,9 @@ collapse into a degenerate singularity.
 \section{Disclosure}
 Artificial intelligence was used in the production of this code and paper.
 
-\pagebreak
-
 \begin{figure}
 \centering
-  \includegraphics[width = 5 in]{2-emitter.png}
+  \includegraphics[width = 3 in]{2-emitter.png}
   \caption{Two emitters. The transparent cloud is the mass density of the
   field lines; a few individual lines are drawn in full. Lines passing
   between the emitters are gathered by the shared field into a dense,
@@ -853,7 +843,7 @@ Artificial intelligence was used in the production of this code and paper.
 
 \begin{figure}
 \centering
-  \includegraphics[width = 5 in]{galaxy.png}
+  \includegraphics[width = 3 in]{galaxy.png}
   \caption{A galaxy of many emitters. The cloud is the combined mass density
   of all field lines, brightest at the bulge, with the spiral arms visible as
   faint extensions. Individual lines are coloured by how sharply they are
