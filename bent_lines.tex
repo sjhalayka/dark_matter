@@ -728,28 +728,9 @@ exponent of $-\tfrac12$ means the Keplerian decline around a point mass.
 \subsection{The mass of the Sun}
 \label{sec:mass}
 
-In the solar scenario the simulation also asks whether the field-line mass
-amounts to one solar mass. Several independent checks are made.
-
-The simplest check is the deposited mass itself: the total line length
-recorded on the grid, expressed in solar masses through $G_\text{eff}$.
-
-Two further checks use quantities that general relativity predicts for light
-passing through a weak gravitational field, each of which is directly
-proportional to the mass. One is the \emph{deflection} of a ray, obtained by
-adding up the sideways pull along its path. The other is the \emph{Shapiro
-delay}, the extra travel time of a signal, obtained by adding up the depth of
-the potential along its path. Both are accumulated along every chord, using
-the field that the chords themselves produce, and each is divided by the
-value the same chord would give in an ideal uniform ball of exactly one solar
-mass. The ratio is the measured mass in solar masses. Unlike the chord-length
-total, these ratios are not fixed in advance by the way the chords are
-constructed; they depend on the field the chords actually generate.
-
-Finally, Gauss's law is applied outside the body. The inward field is
-averaged over spheres of several radii beyond the surface, and multiplied by
-the square of the radius. If the field has settled into that of a point mass,
-the result is the same at every radius and equals the enclosed mass.
+In the solar scenario, the simulation asks whether the field-line mass
+amounts to one solar mass. We provide both a numerical and analytical
+solution that shows that chord length and mass are equivalent. Gauss's law is applied outside the body.
 
 % ==================================================================
 \section{Results}
@@ -825,6 +806,10 @@ collapse into a degenerate singularity.
 
 \section{Disclosure}
 Artificial intelligence was used in the production of this code and paper.
+
+
+%\pagebreak
+
 
 \begin{figure}
 \centering
