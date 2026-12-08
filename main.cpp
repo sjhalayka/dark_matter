@@ -244,7 +244,7 @@ static const double SUN_RS_PLANCK = 2.0 * SUN_GM_SI / (LIGHT_SPEED_SI * LIGHT_SP
 static const double SUN_LINES = PI * SUN_RS_PLANCK * SUN_RS_PLANCK / 0.69314718055994531;
 
 struct Params {
-	double n = 1e4;
+	double n = 1e3;
 	int N[3] = { 250, 250, 250 };              // cells per axis
 	bool gridAuto = true;                      // one --grid value: cells along longest axis, others proportional
 	double margin[3] = { 6.0, 6.0, 6.0 };      // box half-size in emitter radii (x: beyond D / Rg)
@@ -257,12 +257,12 @@ struct Params {
 	size_t chunk = size_t(1) << 22;       // nodes per processing batch
 	size_t maxDisplay = size_t(1) << 21;  // approx. segments sent to the display
 	std::string swapDir = ".";
-	Model model = QUANTUM;
+	Model model = NEWTON;
 	double highlight = 0.25;// 16;
 	bool cpu = false;                     // force the CPU grid solver
 	bool endAtEmitters = false;           // true: a line stops where it enters another emitter
 
-	Mode mode = SINGLE;                   // SINGLE, TWO, GALAXY or SUN
+	Mode mode = GALAXY;                   // SINGLE, TWO, GALAXY or SUN
 
 	// ---- galaxy mode
 	int emitters = 1000;                   // number of emitters in the galaxy
@@ -602,7 +602,7 @@ public:
 
 	void lineStart(uint32_t e, uint64_t i, V3& pos, V3& dir) const
 	{
-		uint64_t h1 = P.mode == GALAXY ? splitmix(splitmix((uint64_t)e + 0x51ED27ull) ^ i)
+		uint64_t h1 = /*P.mode == GALAXY*/ 1.0 ? splitmix(splitmix((uint64_t)e + 0x51ED27ull) ^ i)
 			: splitmix(((uint64_t)e << 62) ^ i);
 		uint64_t h2 = splitmix(h1), h3 = splitmix(h2), h4 = splitmix(h3);
 		V3 s1 = unitSphere(u01(h1), u01(h2));
@@ -1236,23 +1236,14 @@ public:
 		const double bx = 1.5 * cx, by = 1.5 * cy, bz = 1.5 * cz;
 		const double bmax = std::max(bx, std::max(by, bz));
 
-		// sampling directions: 6 axes + 8 cube diagonals (galaxy: 8 in-plane x-z directions)
-		std::vector<V3> dirs;
-		if (P.mode == GALAXY) {
-			for (int a = 0; a < 8; a++) {
-				double t = 2.0 * PI * a / 8;
-				dirs.push_back({ (float)std::cos(t), 0, (float)std::sin(t) });
-			}
-		}
-		else {
-			dirs = { {1,0,0},{-1,0,0},{0,1,0},{0,-1,0},{0,0,1},{0,0,-1} };
-			for (int s = 0; s < 8; s++)
-				dirs.push_back(norm(V3{ (s & 1) ? 1.f : -1.f, (s & 2) ? 1.f : -1.f, (s & 4) ? 1.f : -1.f }));
-		}
+		// sampling directions: 6 axes + 8 cube diagonals (all modes)
+		std::vector<V3> dirs = { {1,0,0},{-1,0,0},{0,1,0},{0,-1,0},{0,0,1},{0,0,-1} };
+		for (int s = 0; s < 8; s++)
+			dirs.push_back(norm(V3{ (s & 1) ? 1.f : -1.f, (s & 2) ? 1.f : -1.f, (s & 4) ? 1.f : -1.f }));
 
 		// radius range: just outside the emitter (plus the box) to the farthest radius at
 		// which at least one box still fits inside the grid
-		double rMin = (P.mode == GALAXY ? 0.0 : R) + 1.5 * bmax;
+		double rMin = R + 1.5 * bmax;
 		double rMax = 0;
 		for (V3 d : dirs) {
 			double lim = 1e30;
