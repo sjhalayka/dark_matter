@@ -12,12 +12,15 @@
 \usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,fit,decorations.markings}
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18}
+
 \usepackage[most]{tcolorbox}
 \usepackage{enumitem}
 \usepackage{microtype}
 \usepackage{float}
 \usepackage{hyperref}
 \hypersetup{colorlinks=true,linkcolor=NavyBlue,urlcolor=NavyBlue,citecolor=NavyBlue}
+
+\usepackage[]{lineno}
 
 % ------------------------------------------------------------------ styling
 \definecolor{galaxyc}{RGB}{40,90,170}
@@ -54,6 +57,7 @@
 \author{S. Halayka\footnote{sjhalayka@gmail.com}}
 
 \begin{document}
+\linenumbers
 \maketitle
 
 \begin{abstract}
@@ -97,9 +101,10 @@ else enters the model. The purpose of the simulation
 (see \url{https://github.com/sjhalayka/dark_matter} for C++ code) is to follow this loop
 step by step and to see what kind of gravitating structure it settles into.
 
+Throughout, we use Planck units where $G = c = \hbar = 1$ and $h = 2\pi$.
+
 The number of lines and the size of an emitter are tied together by a
-holographic counting rule: one field line for every $4\ln 2$ Planck areas of
-horizon surface,
+holographic counting rule for the Schwarzschild solution: one field line for every $4\ln 2$ Planck areas of horizon surface,
 \begin{equation}
   n = \frac{4\pi R^2}{4\ln 2}
   \quad\Longrightarrow\quad
@@ -108,8 +113,9 @@ horizon surface,
 \end{equation}
 with $R$ in Planck lengths. An emitter of $n$ lines is thus a sphere whose radius is the
 Schwarzschild radius belonging to those lines; for $n=10^4$ this is
-$R\approx46.97$ Planck lengths. Throughout, units are geometric
-($G=c=1$).
+$R\approx46.97$ Planck lengths.
+
+To disable self-interaction, set the Params::strength = 0; and Params::strengthSet = true;
 
 % ==================================================================
 \section{From field lines to mass density}
@@ -742,7 +748,7 @@ The fitted rotation-curve exponents are:
   \item \SINGLE: $\alpha=+0.0084$;
   \item \SUN: $\alpha=-0.5175$.
 \end{itemize}
-Figure~\ref{fig:rotation} plots the power laws with these exponents. The two
+Figure 6 plots the power laws with these exponents. The two
 field-line halos are flat to within a few hundredths, while the Sun is
 within $0.02$ of the Keplerian value.
 
@@ -811,28 +817,7 @@ Artificial intelligence was used in the production of this code and paper.
 %\pagebreak
 
 
-\begin{figure}
-\centering
-  \includegraphics[width = 3 in]{2-emitter.png}
-  \caption{Two emitters. The transparent cloud is the mass density of the
-  field lines; a few individual lines are drawn in full. Lines passing
-  between the emitters are gathered by the shared field into a dense,
-  strongly bent bridge (warm colours mark the sharpest bends).}
-\label{fig:two-shot}
-\end{figure}
 
-\begin{figure}
-\centering
-  \includegraphics[width = 3 in]{galaxy.png}
-  \caption{A galaxy of many emitters. The cloud is the combined mass density
-  of all field lines, brightest at the bulge, with the spiral arms visible as
-  faint extensions. Individual lines are coloured by how sharply they are
-  bent.}
-\label{fig:galaxy-shot}
-\end{figure}
-
-
-\pagebreak
 
 
 
@@ -848,6 +833,28 @@ Artificial intelligence was used in the production of this code and paper.
 \end{thebibliography}
 
 
+\pagebreak
+
+
+\begin{figure}
+\centering
+  \includegraphics[width = 5 in]{2-emitter.png}
+  \caption{Two emitters. The transparent cloud is the mass density of the
+  field lines; a few individual lines are drawn in full. Lines passing
+  between the emitters are gathered by the shared field into a dense,
+  strongly bent bridge (warm colours mark the sharpest bends).}
+\label{fig:two-shot}
+\end{figure}
+
+\begin{figure}
+\centering
+  \includegraphics[width = 5 in]{galaxy.png}
+  \caption{A galaxy of many emitters. The cloud is the combined mass density
+  of all field lines, brightest at the bulge, with the spiral arms visible as
+  faint extensions. Individual lines are coloured by how sharply they are
+  bent.}
+\label{fig:galaxy-shot}
+\end{figure}
 
 
 
